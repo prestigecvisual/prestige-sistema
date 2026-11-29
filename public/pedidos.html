@@ -613,5 +613,86 @@ Pagamento via Pix: será efetivado com desconto de 3% sobre o valor final.
 <script>
   if (window.lucide) lucide.createIcons();
 </script>
+
+  
+<script>
+(() => {
+    const preposicoes = new Set([
+        'da', 'de', 'do', 'das', 'dos',
+        'e', 'em', 'na', 'no', 'nas', 'nos'
+    ]);
+
+    const siglas = new Set([
+        'CPF', 'CNPJ', 'CEP', 'RG', 'MEI',
+        'MDF', 'PVC', 'PS', 'LED', 'UV',
+        'PIX', 'PDF', 'A4', 'A6'
+    ]);
+
+    function formatarTexto(texto) {
+        const palavras = texto.toLocaleLowerCase('pt-BR')
+            .split(/(\s+|[-/])/);
+
+        let primeiraPalavra = true;
+
+        return palavras.map(palavra => {
+            if (!palavra.trim() || /^[-/]$/.test(palavra)) {
+                return palavra;
+            }
+
+            const maiuscula = palavra.toLocaleUpperCase('pt-BR');
+
+            if (siglas.has(maiuscula)) {
+                primeiraPalavra = false;
+                return maiuscula;
+            }
+
+            if (!primeiraPalavra && preposicoes.has(palavra)) {
+                return palavra;
+            }
+
+            primeiraPalavra = false;
+
+            return palavra.charAt(0).toLocaleUpperCase('pt-BR')
+                + palavra.slice(1);
+        }).join('');
+    }
+
+    document.addEventListener('focusout', (evento) => {
+        const campo = evento.target;
+
+        if (!(campo instanceof HTMLInputElement)) return;
+
+        const tiposPermitidos = ['text', 'search'];
+
+        if (!tiposPermitidos.includes(campo.type)) return;
+
+        // Não modificar identificadores, contatos ou valores.
+        const identificacao = [
+            campo.id,
+            campo.name,
+            campo.placeholder
+        ].filter(Boolean).join(' ').toLowerCase();
+
+        if (/email|e-mail|telefone|celular|whatsapp|cpf|cnpj|cep|senha|password|url|site|codigo|código|sku|numero|número|data|valor|preço|preco|quantidade|medida|dimens/.test(identificacao)) {
+            return;
+        }
+
+        const formatado = formatarTexto(campo.value);
+
+        if (campo.value !== formatado) {
+            campo.value = formatado;
+
+            campo.dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
+
+            campo.dispatchEvent(new Event('change', {
+                bubbles: true
+            }));
+        }
+    });
+})();
+</script>
+
 </body>
 </html>
