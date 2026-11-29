@@ -8,7 +8,8 @@ const app = express();
 const {
     criarUrlAutorizacao,
     trocarCodigoPorTokens,
-    gerarState
+    gerarState,
+    obterAccessTokenDropbox
 } = require('./dropbox-service');
 app.use(cors());
 app.use(express.json());
@@ -457,6 +458,60 @@ app.post('/api/dropbox/obter-token', (req, res) => {
     res.json({
         refresh_token: pendente.token
     });
+});
+
+// ========== TESTE DE CONEXÃO DROPBOX ==========
+app.get('/api/dropbox/testar', async (req, res) => {
+    const chave = req.get('X-Admin-Key');
+    const configurada = process.env.DROPBOX_ADMIN_KEY;
+
+    if (
+        !configurada ||
+        typeof chave !== 'string' ||
+        !crypto.timingSafeEqual(
+            crypto.createHash('sha256').update(chave).digest(),
+            crypto.createHash('sha256').update(configurada).digest()
+        )
+    ) {
+        return res.status(403).json({ erro: 'Acesso negado.' });
+    }
+
+    try {
+        const token = await obterAccessTokenDropbox();
+
+        const resposta = await fetch(
+            'https://api.dropboxapi.com/2/files/list_folder',
+            {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    path: '',
+                    recursive: false,
+                    limit: 1
+                })
+            }
+        );
+
+        if (!resposta.ok) {
+            throw new Error(`Dropbox HTTP ${resposta.status}`);
+        }
+
+        res.json({
+            success: true,
+            mensagem: 'Dropbox conectado com sucesso.'
+        });
+
+    } catch (erro) {
+        console.error('Erro de conexão Dropbox:', erro.message);
+
+        res.status(502).json({
+            success: false,
+            erro: erro.message
+        });
+    }
 });
 
 
