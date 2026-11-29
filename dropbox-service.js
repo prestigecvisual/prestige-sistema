@@ -108,6 +108,11 @@ async function obterAccessTokenDropbox() {
 
 
 module.exports = {
+    criarUrlAutorizacao,
+    trocarCodigoPorTokens,
+    gerarState,
+    obterAccessTokenDropbox
+};
   criarUrlAutorizacao,
   trocarCodigoPorTokens,
   gerarState
