@@ -20,9 +20,24 @@ const ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN;
 const PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY;
 
 // Configurar Mercado Pago
-mercadopago.configure({
-    access_token: ACCESS_TOKEN
-});
+const PAGAMENTOS_HABILITADOS =
+    process.env.PAGAMENTOS_HABILITADOS === 'true';
+
+if (PAGAMENTOS_HABILITADOS && ACCESS_TOKEN) {
+    mercadopago.configure({
+        access_token: ACCESS_TOKEN
+    });
+}
+
+function bloquearPagamentoDesabilitado(req, res, next) {
+    if (!PAGAMENTOS_HABILITADOS || !ACCESS_TOKEN) {
+        return res.status(503).json({
+            erro: 'Pagamentos desabilitados neste ambiente.'
+        });
+    }
+
+    next();
+}
 
 console.log('🚀 Modo PRODUÇÃO ativado!');
 console.log('⚠️  Transações REAIS com dinheiro!');
@@ -122,7 +137,7 @@ function consultarDescontoAutorizado(pedido, autorizacoes) {
 // ========== ROTAS DA API ==========
 
 // ROTA PIX COM DESCONTO
-app.post('/api/pix', async (req, res) => {
+app.post('/api/pix', bloquearPagamentoDesabilitado, async (req, res) => {
     try {
         let { valor, frete = 0 } = req.body;
         const valorTotal = valor + frete;
@@ -165,7 +180,7 @@ app.post('/api/pix', async (req, res) => {
 });
 
 // ROTA CARTÃO DE DÉBITO
-app.post('/api/debito', async (req, res) => {
+app.post('/api/debito', bloquearPagamentoDesabilitado, async (req, res) => {
     try {
         let { valor, frete = 0, token_card } = req.body;
         const valorTotal = valor + frete;
@@ -206,7 +221,7 @@ app.post('/api/debito', async (req, res) => {
 });
 
 // ROTA CARTÃO DE CRÉDITO
-app.post('/api/credito', async (req, res) => {
+app.post('/api/credito', bloquearPagamentoDesabilitado, async (req, res) => {
     try {
         let { valor, frete = 0, token_card, parcelas = 1 } = req.body;
         const valorTotal = valor + frete;
@@ -526,18 +541,27 @@ console.log('Diagnóstico Dropbox:', {
 
 
 // ========== INICIAR SERVIDOR ==========
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, () => {
-    console.log('='.repeat(50));
-    console.log('🔥 Prestige Store - Backend');
-    console.log('='.repeat(50));
-    console.log(`📡 Servidor: http://localhost:${PORT}`);
-    console.log(`🔑 Modo: PRODUÇÃO (transações REAIS)`);
-    console.log(`💳 PIX: Desconto progressivo`);
-    console.log(`💳 Débito: 0% taxa`);
-    console.log(`💳 Crédito à vista: 0% taxa`);
-    console.log(`💳 Crédito parcelado: 6% + 0.5%/parcela`);
-    console.log('='.repeat(50));
-    console.log('⚠️  CUIDADO: Transações com dinheiro REAL!');
-    console.log('='.repeat(50));
+    
+console.log('='.repeat(55));
+console.log('PRESTIGE PEDIDOS | SERVIDOR');
+console.log('='.repeat(55));
+console.log(`[SERVER] Porta: ${PORT}`);
+console.log(`[ENV] Ambiente: ${process.env.NODE_ENV || 'development'}`);
+console.log(`[PAYMENT] Cobranças: ${PAGAMENTOS_HABILITADOS ? 'HABILITADAS' : 'DESABILITADAS'}`);
+console.log('[PIX] Modalidade disponível quando habilitada');
+console.log('[DEBIT] Cartão de débito: taxa 0%');
+console.log('[CREDIT] Crédito à vista: taxa 0%');
+console.log('[INSTALLMENTS] Parcelamento: 6% + 0,5% por parcela adicional');
+console.log('='.repeat(55));
+
+if (PAGAMENTOS_HABILITADOS) {
+    console.warn('[WARNING] Cobranças habilitadas. Verifique as credenciais do Mercado Pago.');
+} else {
+    console.log('[SAFE MODE] Cobranças bloqueadas neste ambiente.');
+}
+
+console.log('='.repeat(55));
+
 });
