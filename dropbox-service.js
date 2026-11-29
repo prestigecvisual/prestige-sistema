@@ -63,6 +63,50 @@ function gerarState() {
   return crypto.randomBytes(32).toString('hex');
 }
 
+
+async function obterAccessTokenDropbox() {
+    const refreshToken = process.env.DROPBOX_REFRESH_TOKEN;
+
+    if (!APP_KEY || !APP_SECRET || !refreshToken) {
+        throw new Error('Credenciais do Dropbox incompletas.');
+    }
+
+    const auth = Buffer.from(
+        `${APP_KEY}:${APP_SECRET}`
+    ).toString('base64');
+
+    const resposta = await fetch(
+        'https://api.dropboxapi.com/oauth2/token',
+        {
+            method: 'POST',
+            headers: {
+                Authorization: `Basic ${auth}`,
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({
+                grant_type: 'refresh_token',
+                refresh_token: refreshToken
+            })
+        }
+    );
+
+    if (!resposta.ok) {
+        throw new Error(
+            `Falha ao renovar acesso ao Dropbox: HTTP ${resposta.status}`
+        );
+    }
+
+    const dados = await resposta.json();
+
+    if (!dados.access_token) {
+        throw new Error('Dropbox não retornou Access Token.');
+    }
+
+    return dados.access_token;
+}
+
+
+
 module.exports = {
   criarUrlAutorizacao,
   trocarCodigoPorTokens,
