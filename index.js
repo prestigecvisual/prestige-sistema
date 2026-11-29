@@ -13,6 +13,9 @@ const {
 } = require('./dropbox-service');
 app.use(cors());
 app.use(express.json());
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'pedidos.html'));
+});
 app.use(express.static('public'));
 
 // Monitoramento de disponibilidade do servidor
