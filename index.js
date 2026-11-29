@@ -477,6 +477,16 @@ app.get('/api/dropbox/testar', async (req, res) => {
     }
 
     try {
+        const refresh = process.env.DROPBOX_REFRESH_TOKEN;
+
+console.log('Diagnóstico Dropbox:', {
+    existe: Object.prototype.hasOwnProperty.call(
+        process.env,
+        'DROPBOX_REFRESH_TOKEN'
+    ),
+    preenchido: Boolean(refresh),
+    tamanho: refresh ? refresh.length : 0
+});
         const token = await obterAccessTokenDropbox();
 
         const resposta = await fetch(
