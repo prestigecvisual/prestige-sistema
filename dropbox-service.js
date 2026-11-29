@@ -112,6 +112,4 @@ module.exports = {
     trocarCodigoPorTokens,
     gerarState,
     obterAccessTokenDropbox
-};odigoPorTokens,
-  gerarState
 };
