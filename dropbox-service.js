@@ -68,8 +68,16 @@ async function obterAccessTokenDropbox() {
     const refreshToken = process.env.DROPBOX_REFRESH_TOKEN;
 
     if (!APP_KEY || !APP_SECRET || !refreshToken) {
-        throw new Error('Credenciais do Dropbox incompletas.');
-    }
+    const ausentes = [];
+
+    if (!APP_KEY) ausentes.push('DROPBOX_APP_KEY');
+    if (!APP_SECRET) ausentes.push('DROPBOX_APP_SECRET');
+    if (!refreshToken) ausentes.push('DROPBOX_REFRESH_TOKEN');
+
+    throw new Error(
+        `Variáveis Dropbox indisponíveis: ${ausentes.join(', ')}`
+    );
+}
 
     const auth = Buffer.from(
         `${APP_KEY}:${APP_SECRET}`
