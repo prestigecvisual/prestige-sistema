@@ -573,9 +573,4 @@ if (PAGAMENTOS_HABILITADOS) {
 }
 
 console.log('='.repeat(55));
-
-}
-
-console.log('='.repeat(55));
-
 });
