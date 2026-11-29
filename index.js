@@ -544,6 +544,7 @@ console.log('Diagnóstico Dropbox:', {
 const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, () => {
     
+
 console.log('='.repeat(55));
 console.log('PRESTIGE PEDIDOS | SERVIDOR');
 console.log('='.repeat(55));
@@ -560,6 +561,10 @@ if (PAGAMENTOS_HABILITADOS) {
     console.warn('[WARNING] Cobranças habilitadas. Verifique as credenciais do Mercado Pago.');
 } else {
     console.log('[SAFE MODE] Cobranças bloqueadas neste ambiente.');
+}
+
+console.log('='.repeat(55));
+
 }
 
 console.log('='.repeat(55));
