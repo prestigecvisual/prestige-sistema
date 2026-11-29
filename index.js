@@ -15,6 +15,15 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
+// Monitoramento de disponibilidade do servidor
+app.get('/healthz', (req, res) => {
+    res.status(200).json({
+        status: 'ok',
+        sistema: 'Prestige Pedidos',
+        ambiente: process.env.NODE_ENV || 'development'
+    });
+});
+
 // ========== CREDENCIAIS DEFINITIVAS PRODUÇÃO ==========
 const ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN;
 const PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY;
