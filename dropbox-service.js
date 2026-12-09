@@ -114,10 +114,47 @@ async function obterAccessTokenDropbox() {
 }
 
 
+async function salvarPedidoDropbox(nomeArquivo, conteudoPdf) {
+    const accessToken = await obterAccessTokenDropbox();
+
+    const nomeSeguro = nomeArquivo.replace(/[\\/:*?"<>|]/g, "_");
+    const caminho = `/Prestige/Pedidos/${nomeSeguro}`;
+
+    const resposta = await fetch(
+        "https://content.dropboxapi.com/2/files/upload",
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Dropbox-API-Arg": JSON.stringify({
+                    path: caminho,
+                    mode: "add",
+                    autorename: true,
+                    mute: false
+                }),
+                "Content-Type": "application/octet-stream"
+            },
+            body: conteudoPdf
+        }
+    );
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+        throw new Error(
+            `Erro ao salvar no Dropbox: ${JSON.stringify(resultado)}`
+        );
+    }
+
+    return resultado;
+}
+
+
 
 module.exports = {
     criarUrlAutorizacao,
     trocarCodigoPorTokens,
     gerarState,
-    obterAccessTokenDropbox
+    obterAccessTokenDropbox,
+    salvarPedidoDropbox
 };
