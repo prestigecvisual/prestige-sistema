@@ -3,13 +3,13 @@ const mercadopago = require('mercadopago');
 const cors = require('cors');
 const crypto = require('crypto');
 const path = require('path');
-
 const app = express();
 const {
     criarUrlAutorizacao,
     trocarCodigoPorTokens,
     gerarState,
-    obterAccessTokenDropbox
+    obterAccessTokenDropbox,
+    salvarPedidoDropbox
 } = require('./dropbox-service');
 app.use(cors());
 app.use(express.json());
