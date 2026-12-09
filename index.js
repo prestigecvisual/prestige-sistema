@@ -15,6 +15,47 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
+app.post(
+    '/api/pedidos/salvar-dropbox',
+    express.raw({
+        type: 'application/pdf',
+        limit: '15mb'
+    }),
+    async (req, res) => {
+        try {
+            if (!Buffer.isBuffer(req.body) || !req.body.length) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'PDF não recebido.'
+                });
+            }
+
+            const nomePedido = String(
+                req.query.nome || `pedido-${Date.now()}`
+            ).replace(/[\\/:*?"<>|]/g, '_').slice(0, 100);
+
+            const resultado = await salvarPedidoDropbox(
+                `${nomePedido}.pdf`,
+                req.body
+            );
+
+            return res.json({
+                success: true,
+                message: 'Pedido salvo no Dropbox.',
+                caminho: resultado.path_display
+            });
+        } catch (erro) {
+            console.error('Erro ao salvar pedido:', erro.message);
+
+            return res.status(500).json({
+                success: false,
+                message: 'Não foi possível salvar o pedido.'
+            });
+        }
+    }
+);
+
+
 // ========== CREDENCIAIS DEFINITIVAS PRODUÇÃO ==========
 const ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN;
 const PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY;
