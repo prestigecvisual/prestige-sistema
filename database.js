@@ -18,7 +18,20 @@ db.serialize(() => {
             categoria TEXT,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
-    `);
+    `);,
+    db.run(`
+        CREATE TABLE IF NOT EXISTS materiais (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            material TEXT NOT NULL,      -- Acrílico, ACM, PVC, PS, Adesivo, Lona, Resina
+            cor TEXT,                    -- Cristal, Branco, Leitoso, Colorido...
+            espessura REAL,              -- mm
+            unidade TEXT NOT NULL,       -- chapa, m2, metro_linear, kg
+            dimensao TEXT,               -- ex: 1.22x2.44 ou largura do rolo
+            custo REAL NOT NULL,         -- R$ por unidade de compra
+            perda_percentual REAL DEFAULT 0,
+        atualizado_em DATETIME DEFAULT CURRENT_TIMESTAMP
+    )    
+`);
 
     // Tabela de pedidos
     db.run(`
